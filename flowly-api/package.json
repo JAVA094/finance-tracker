@@ -1,0 +1,60 @@
+{
+  "name": "flowly-api",
+  "version": "1.0.0",
+  "description": "Flowly personal finance tracker — REST API (Express + PostgreSQL)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:dev": "node scripts/dev-db.mjs",
+    "migrate": "node src/db/migrate.js",
+    "seed:demo": "node scripts/seed-demo.js",
+    "test": "jest --runInBand",
+    "test:unit": "jest tests/unit",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.12.1",
+    "multer": "^2.5.0",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "embedded-postgres": "^18.7.0-beta.19",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "jest": "^30.5.2",
+    "prettier": "^3.10.3",
+    "supertest": "^7.3.2"
+  },
+  "allowScripts": {
+    "@embedded-postgres/windows-x64@18.7.0-beta.19": true,
+    "bcrypt@6.0.0": true
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFiles": [
+      "<rootDir>/tests/setupEnv.js"
+    ],
+    "globalSetup": "<rootDir>/tests/globalSetup.js",
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/server.js"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Flowly — Personal Finance",
+  "short_name": "Flowly",
+  "description": "Log spending in 5 seconds, set budgets and save for goals.",
+  "start_url": "app.html#/dashboard",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0B12",
+  "theme_color": "#0B0B12",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Add transaction", "url": "app.html#/transactions" },
+    { "name": "Monthly report", "url": "app.html#/reports" }
+  ]
+}

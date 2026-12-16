@@ -1,0 +1,17 @@
+{
+  "name": "flowly",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Flowly — mobile-first personal finance tracker (UDE5007CM). Express + PostgreSQL API, Bootstrap + vanilla JS client.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "setup": "npm --prefix flowly-api install",
+    "dev": "node scripts/dev.mjs",
+    "client": "node scripts/serve-client.mjs",
+    "api": "npm --prefix flowly-api run dev",
+    "db": "npm --prefix flowly-api run db:dev",
+    "migrate": "npm --prefix flowly-api run migrate",
+    "seed:demo": "npm --prefix flowly-api run seed:demo",
+    "test": "npm --prefix flowly-api test"
+  }
+}

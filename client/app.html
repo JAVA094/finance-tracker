@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0B12">
+  <meta name="color-scheme" content="dark light">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-maskable.svg">
+  <script src="js/theme-init.js"></script>
+  <link rel="preload" href="vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <title>Flowly</title>
+  <meta name="description" content="Your Flowly dashboard.">
+  <meta name="robots" content="noindex">
+</head>
+<body class="booting">
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#/dashboard"><span class="brand-mark" aria-hidden="true">f</span>Flowly</a>
+      <button type="button" class="btn btn-gradient w-100 add-btn" data-action="add" aria-keyshortcuts="n"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add transaction</button>
+      <nav>
+        <a href="#/dashboard" data-nav="/dashboard"><i class="bi bi-grid-1x2" aria-hidden="true"></i>Dashboard</a>
+        <a href="#/transactions" data-nav="/transactions"><i class="bi bi-arrow-down-up" aria-hidden="true"></i>Transactions</a>
+        <a href="#/budgets" data-nav="/budgets"><i class="bi bi-pie-chart" aria-hidden="true"></i>Budgets</a>
+        <a href="#/debts" data-nav="/debts"><i class="bi bi-people" aria-hidden="true"></i>Debts</a>
+        <a href="#/goals" data-nav="/goals"><i class="bi bi-stars" aria-hidden="true"></i>Goals</a>
+        <a href="#/reports" data-nav="/reports"><i class="bi bi-bar-chart-line" aria-hidden="true"></i>Reports</a>
+        <a href="#/recurring" data-nav="/recurring"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Recurring</a>
+        <a href="#/settings" data-nav="/settings"><i class="bi bi-gear" aria-hidden="true"></i>Settings</a>
+      </nav>
+      <div class="sidebar-foot">
+        <a class="d-flex align-items-center gap-3 text-decoration-none" href="#/settings" aria-label="Profile settings">
+          <span class="avatar" data-user-initial aria-hidden="true"></span>
+          <span class="min-w-0 flex-grow-1">
+            <span class="d-block fw-semibold text-truncate small" style="color:var(--text)" data-user-name></span>
+            <span class="d-block muted text-truncate" style="font-size:12px" data-user-email></span>
+          </span>
+        </a>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-ghost btn-sm flex-fill" data-action="theme"><i class="bi bi-circle-half" aria-hidden="true"></i> Theme</button>
+          <button type="button" class="btn btn-ghost btn-sm flex-fill" data-action="logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Log out</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="topbar d-lg-none">
+        <a class="brand" href="#/dashboard"><span class="brand-mark" aria-hidden="true">f</span>Flowly</a>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-ghost btn-icon" data-action="theme" aria-label="Toggle dark / light theme"><i class="bi bi-circle-half" aria-hidden="true"></i></button>
+          <div class="dropdown">
+            <button type="button" class="avatar border-0" data-user-initial data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu: goals, reports, recurring, settings, log out"></button>
+            <ul class="dropdown-menu dropdown-menu-end p-1">
+              <li><a class="dropdown-item" href="#/goals"><i class="bi bi-stars" aria-hidden="true"></i> Goals</a></li>
+              <li><a class="dropdown-item" href="#/reports"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> Reports</a></li>
+              <li><a class="dropdown-item" href="#/recurring"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Recurring</a></li>
+              <li><a class="dropdown-item" href="#/settings"><i class="bi bi-gear" aria-hidden="true"></i> Settings</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><button type="button" class="dropdown-item" data-action="logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Log out</button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <main id="view" tabindex="-1">
+        <div id="boot" class="d-flex justify-content-center py-5" role="status"><div class="spinner-border" style="color:var(--primary)" aria-hidden="true"></div><span class="visually-hidden">Loading Flowly…</span></div>
+      </main>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Main navigation (mobile)">
+      <a href="#/dashboard" data-nav="/dashboard"><i class="bi bi-house-door" aria-hidden="true"></i>Home</a>
+      <a href="#/transactions" data-nav="/transactions"><i class="bi bi-arrow-down-up" aria-hidden="true"></i>Activity</a>
+      <button type="button" class="fab" data-action="add" aria-label="Add transaction" aria-keyshortcuts="n"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+      <a href="#/budgets" data-nav="/budgets"><i class="bi bi-pie-chart" aria-hidden="true"></i>Budgets</a>
+      <a href="#/debts" data-nav="/debts"><i class="bi bi-people" aria-hidden="true"></i>Debts</a>
+    </nav>
+  </div>
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="vendor/confetti.browser.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

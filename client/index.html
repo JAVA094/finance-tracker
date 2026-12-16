@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0B12">
+  <meta name="color-scheme" content="dark light">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-maskable.svg">
+  <script src="js/theme-init.js"></script>
+  <link rel="preload" href="vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <title>Flowly — know where your money flows</title>
+  <meta name="description" content="Flowly is a mobile-first money tracker for students and early-career earners. Log spending in 5 seconds, set budgets, save for goals.">
+  <meta property="og:title" content="Flowly — know where your money flows">
+  <meta property="og:description" content="Log spending in 5 seconds. Budgets that nudge. Goals that celebrate.">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="blob-layer" aria-hidden="true"><div class="blob a"></div><div class="blob b"></div></div>
+  <div class="container position-relative" style="z-index:1">
+    <header class="landing-nav">
+      <a class="brand" href="index.html" aria-label="Flowly home"><span class="brand-mark" aria-hidden="true">f</span>Flowly</a>
+      <nav class="d-flex align-items-center gap-2" aria-label="Account">
+        <button type="button" class="btn btn-ghost btn-icon" data-action="theme" aria-label="Toggle dark / light theme"><i class="bi bi-circle-half" aria-hidden="true"></i></button>
+        <a class="btn btn-ghost d-none d-sm-inline-flex" href="login.html">Log in</a>
+        <a class="btn btn-primary" href="register.html">Sign up</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <div id="deleted-note" class="alert-soft info d-none mt-3" role="status">Your account and all its data were deleted. Thanks for trying Flowly 💜</div>
+      <section class="hero row align-items-center g-5">
+        <div class="col-12 col-lg-6">
+          <span class="pill-badge mb-4"><span aria-hidden="true">✨</span> Built for students & first jobs</span>
+          <h1 class="mb-4">Know where your money <span class="text-gradient">flows.</span></h1>
+          <p class="lead mb-4">Log a coffee in five seconds, set budgets that nudge you before payday, and watch your savings goals fill up — on your phone, in dark mode, no spreadsheets.</p>
+          <div class="d-flex flex-wrap gap-3">
+            <a class="btn btn-gradient btn-lg" href="register.html">Get started — it’s free <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <a class="btn btn-ghost btn-lg" href="login.html?demo=1"><i class="bi bi-play-circle" aria-hidden="true"></i> Try the demo</a>
+          </div>
+          <p class="small muted mt-3 mb-0"><i class="bi bi-shield-check" aria-hidden="true"></i> Encrypted in transit · passwords hashed with bcrypt · no bank login needed</p>
+        </div>
+        <div class="col-12 col-lg-6" aria-hidden="true">
+          <div class="phone float-y">
+            <div class="phone-screen">
+              <div class="mini-card card-hero" style="background:var(--gradient);color:#fff;border:0">
+                <div class="small" style="opacity:.85">Total balance</div>
+                <div class="font-head num" style="font-size:1.8rem;font-weight:700">5 324 000 so‘m</div>
+                <div class="d-flex gap-2 mt-2"><span class="stat-chip">In 5.3M</span><span class="stat-chip">Out 2.7M</span></div>
+              </div>
+              <div class="d-flex gap-2">
+                <div class="mini-card flex-fill text-center"><div style="font-size:1.6rem">🔥</div><div class="fw-bold">6 days</div><div class="small muted">streak</div></div>
+                <div class="mini-card flex-fill text-center"><div style="font-size:1.6rem">🎯</div><div class="fw-bold">72%</div><div class="small muted">budget</div></div>
+              </div>
+              <div class="mini-card">
+                <div class="d-flex align-items-center gap-2 mb-2"><span class="tx-emoji" style="--cat:#FF8A5C;width:36px;height:36px;flex-basis:36px">🍔</span><span class="flex-grow-1 fw-semibold small">Lunch with friends</span><span class="small fw-bold num">−45 000</span></div>
+                <div class="d-flex align-items-center gap-2 mb-2"><span class="tx-emoji" style="--cat:#C68B59;width:36px;height:36px;flex-basis:36px">☕</span><span class="flex-grow-1 fw-semibold small">Flat white</span><span class="small fw-bold num">−28 000</span></div>
+                <div class="d-flex align-items-center gap-2"><span class="tx-emoji" style="--cat:#3DFFA2;width:36px;height:36px;flex-basis:36px">💼</span><span class="flex-grow-1 fw-semibold small">Salary</span><span class="small fw-bold num text-income">+4 500 000</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pb-5" aria-labelledby="features-h">
+        <h2 id="features-h" class="visually-hidden">Features</h2>
+        <div class="row g-3">
+          <div class="col-12 col-md-4"><article class="card-bento feature-card hover-lift"><div class="icon" aria-hidden="true">⚡</div><h3>5-second logging</h3><p class="muted mb-0">Big keypad, emoji categories and a “Today / Yesterday” tap. Faster than opening your banking app.</p></article></div>
+          <div class="col-12 col-md-4"><article class="card-bento feature-card hover-lift"><div class="icon" aria-hidden="true">🎯</div><h3>Budgets that nudge</h3><p class="muted mb-0">Monthly limits per category. Amber at 80%, red at 100% — no surprise empty wallet before payday.</p></article></div>
+          <div class="col-12 col-md-4"><article class="card-bento feature-card hover-lift"><div class="icon" aria-hidden="true">📊</div><h3>See your month</h3><p class="muted mb-0">Donut, trends and a monthly report with CSV export. Goals with progress rings and confetti 🎉</p></article></div>
+        </div>
+      </section>
+    </main>
+    <footer class="py-4 border-top small muted d-flex flex-wrap justify-content-between gap-2" style="border-color:var(--border)!important">
+      <span>© <span id="year"></span> Flowly · UDE5007CM coursework project</span>
+      <span>Made for Gen-Z money habits 💜</span>
+    </footer>
+  </div>
+  <script type="module" src="js/landing.js"></script>
+</body>
+</html>

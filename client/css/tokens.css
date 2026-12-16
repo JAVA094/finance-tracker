@@ -1,0 +1,95 @@
+/* ==========================================================================
+   Flowly design tokens — dark-first. Values from the spec (§5.2).
+   *-text variants are darker/lighter tints used only for TEXT so every pair
+   meets WCAG 4.5:1 (e.g. light --income #0E9F61 on white is only 3.4:1).
+   ========================================================================== */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0b12;
+  --surface: #15151f;
+  --surface-2: #1f1f2e;
+  --text: #f2f2f7;
+  --muted: #9a9ab0;
+  --primary: #7c5cff;
+  --primary-text: #a48fff;
+  --accent: #c6ff3d;
+  --income: #3dffa2;
+  --income-text: #3dffa2;
+  --expense: #ff5c7a;
+  --expense-text: #ff7a93;
+  --warning: #ffb020;
+  --warning-text: #ffb020;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --glass: rgba(21, 21, 31, 0.6);
+  --overlay: rgba(5, 5, 10, 0.6);
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --on-primary: #ffffff;
+  --on-accent: #0b0b12;
+  --skeleton-a: #1f1f2e;
+  --skeleton-b: #2a2a3d;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f5fb;
+  --surface: #ffffff;
+  --surface-2: #eeedf7;
+  --text: #14141f;
+  --muted: #5f5f74;
+  --primary: #6a48f0;
+  --primary-text: #5a38e0;
+  --accent: #7db800;
+  --income: #0e9f61;
+  --income-text: #0a7a4a;
+  --expense: #e0344f;
+  --expense-text: #c4243f;
+  --warning: #d98a00;
+  --warning-text: #9a6200;
+  --border: rgba(20, 20, 31, 0.08);
+  --border-strong: rgba(20, 20, 31, 0.16);
+  --glass: rgba(255, 255, 255, 0.6);
+  --overlay: rgba(20, 20, 31, 0.35);
+  --shadow: 0 12px 40px rgba(60, 40, 140, 0.12);
+  --on-primary: #ffffff;
+  --on-accent: #14141f;
+  --skeleton-a: #eeedf7;
+  --skeleton-b: #e2e0f0;
+}
+
+:root {
+  --gradient: linear-gradient(135deg, #7c5cff 0%, #ff5cad 100%);
+  --font-head: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* type scale 12 / 14 / 16 / 20 / 28 / 40 */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: clamp(2rem, 1.4rem + 2.6vw, 2.5rem);
+
+  /* 4px spacing grid */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  --radius-card: 24px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 150ms;
+  --dur: 220ms;
+
+  --sidebar-w: 248px;
+  --bottom-nav-h: 72px;
+  --touch: 44px;
+}

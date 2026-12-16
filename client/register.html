@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0B12">
+  <meta name="color-scheme" content="dark light">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-maskable.svg">
+  <script src="js/theme-init.js"></script>
+  <link rel="preload" href="vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <title>Create account · Flowly</title>
+  <meta name="description" content="Create your free Flowly account.">
+</head>
+<body>
+  <main class="auth-wrap" id="main">
+    <div class="blob a" aria-hidden="true"></div>
+    <div class="blob b" aria-hidden="true"></div>
+    <div class="auth-card fade-in">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <a class="brand" href="index.html" aria-label="Flowly home"><span class="brand-mark" aria-hidden="true">f</span>Flowly</a>
+        <button type="button" class="btn btn-ghost btn-icon" data-action="theme" aria-label="Toggle dark / light theme"><i class="bi bi-circle-half" aria-hidden="true"></i></button>
+      </div>
+      <h1 class="h2 mb-1">Start flowing ✨</h1>
+      <p class="muted mb-4">Free forever. Takes 20 seconds.</p>
+      <div id="form-alert" class="d-none" role="alert" aria-live="assertive"></div>
+      <form id="register-form" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="displayName">What should we call you?</label>
+          <input class="form-control" id="displayName" name="displayName" autocomplete="nickname" required maxlength="60" placeholder="e.g. Javohir">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-control" id="email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="255" placeholder="you@example.com">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">Password</label>
+          <div class="pw-wrap">
+            <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" aria-describedby="strength-label" placeholder="8+ characters">
+            <button type="button" class="pw-toggle" data-toggle-password="password" aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+          </div>
+          <div class="strength" id="strength" data-score="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <div class="small muted mt-1" id="strength-label" aria-live="polite">8+ characters with a letter and a number</div>
+        </div>
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+          <label class="form-check-label small" for="terms">I understand Flowly is a student project and my data is stored to provide the service.</label>
+        </div>
+        <button type="submit" class="btn btn-gradient w-100 btn-lg" id="submit">Create account</button>
+      </form>
+      <p class="text-center muted mt-4 mb-0">Already have an account? <a href="login.html" class="fw-semibold">Log in</a></p>
+    </div>
+  </main>
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+  <script type="module" src="js/register.js"></script>
+</body>
+</html>

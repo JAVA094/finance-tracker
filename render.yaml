@@ -1,0 +1,42 @@
+# Render Blueprint: API (web service) + managed PostgreSQL. Deploy via Render → New → Blueprint.
+databases:
+  - name: flowly-db
+    plan: free
+    databaseName: flowly
+    user: flowly
+
+services:
+  - type: web
+    name: flowly-api
+    runtime: node
+    plan: free
+    rootDir: flowly-api
+    buildCommand: npm ci
+    startCommand: npm run migrate && npm run seed:demo -- --if-missing && node src/server.js
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 20
+      - key: DATABASE_URL
+        fromDatabase: { name: flowly-db, property: connectionString }
+      - key: DATABASE_SSL
+        value: "false" # internal connection string on Render; set "true" if you use the external URL
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: ACCESS_TTL
+        value: 15m
+      - key: REFRESH_TTL
+        value: 7d
+      - key: CORS_ORIGINS
+        value: https://flowly.vercel.app # ← your Vercel URL(s), comma-separated
+      - key: BCRYPT_COST
+        value: 12
+      - key: DEMO_EMAIL
+        value: demo@flowly.app
+      - key: DEMO_PASSWORD
+        value: Demo1234!

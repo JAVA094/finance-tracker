@@ -1,0 +1,547 @@
+openapi: 3.0.3
+info:
+  title: Flowly API
+  version: 1.0.0
+  description: |
+    REST API for Flowly, a personal finance tracker (UDE5007CM).
+    JSON only. Protected routes need `Authorization: Bearer <accessToken>`.
+    The refresh token is an HttpOnly cookie `rt` scoped to `/api/v1/auth`.
+
+    Every error has the same shape:
+    `{ "error": { "code": "VALIDATION_ERROR", "message": "…", "details": [{ "field": "amount", "issue": "…" }] } }`
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Local development
+  - url: https://flowly-api.onrender.com/api/v1
+    description: Production (Render)
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+  - name: Me
+  - name: Transactions
+  - name: Categories
+  - name: Budgets
+  - name: Goals
+  - name: Recurring
+  - name: Reports
+  - name: Debts
+  - name: System
+
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Liveness / readiness check (used by Render)
+      security: []
+      responses:
+        '200': { description: API and database are up, content: { application/json: { schema: { type: object, properties: { status: { type: string, example: ok }, db: { type: string, example: up } } } } } }
+        '503': { description: Database unreachable }
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Create an account (seeds default categories) and sign in
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RegisterInput' } } } }
+      responses:
+        '201': { $ref: '#/components/responses/AuthSuccess' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in. Returns an access token and sets the refresh cookie.
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/LoginInput' } } } }
+      responses:
+        '200': { $ref: '#/components/responses/AuthSuccess' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { description: 'INVALID_CREDENTIALS (same message for an unknown email or a wrong password)', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate the refresh token (cookie) and get a new access token
+      description: Replaying an already-used refresh token revokes every session of that user (reuse detection).
+      security: [{ refreshCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/AuthSuccess' }
+        '401': { description: REFRESH_MISSING / REFRESH_INVALID / REFRESH_EXPIRED / REFRESH_REUSED }
+        '403': { description: ORIGIN_NOT_ALLOWED (CSRF defence) }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke the refresh token and clear the cookie
+      security: [{ refreshCookie: [] }]
+      responses:
+        '204': { description: Logged out }
+
+  /me:
+    get:
+      tags: [Me]
+      summary: Current user
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { user: { $ref: '#/components/schemas/User' } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [Me]
+      summary: Update display name and/or currency
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { displayName: { type: string, maxLength: 60 }, currency: { type: string, enum: [UZS, USD, EUR] } } } } } }
+      responses:
+        '200': { description: Updated user }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [Me]
+      summary: Delete the account and ALL its data (password required)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [password], properties: { password: { type: string } } } } } }
+      responses:
+        '204': { description: Deleted }
+        '400': { description: WRONG_PASSWORD }
+        '403': { description: DEMO_READ_ONLY }
+  /me/password:
+    put:
+      tags: [Me]
+      summary: Change password (signs out all other devices)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [currentPassword, newPassword], properties: { currentPassword: { type: string }, newPassword: { type: string, minLength: 8, maxLength: 72 } } } } } }
+      responses:
+        '204': { description: Changed; a fresh refresh cookie is set }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: DEMO_READ_ONLY }
+
+  /transactions:
+    get:
+      tags: [Transactions]
+      summary: List transactions with filters, search and pagination
+      parameters:
+        - { name: type, in: query, schema: { type: string, enum: [income, expense] } }
+        - { name: categoryId, in: query, schema: { type: integer } }
+        - { name: method, in: query, schema: { type: string, enum: [cash, card, wallet, transfer] } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: q, in: query, description: Search in note and category name (case-insensitive), schema: { type: string, maxLength: 100 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: sort, in: query, schema: { type: string, enum: [date_desc, date_asc, amount_desc, amount_asc], default: date_desc } }
+      responses:
+        '200':
+          description: Page of transactions
+          content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Transaction' } }, page: { type: integer }, limit: { type: integer }, total: { type: integer }, totalPages: { type: integer } } } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Transactions]
+      summary: Create a transaction
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TransactionInput' } } } }
+      responses:
+        '201': { description: Created (Location header points to the new resource), headers: { Location: { schema: { type: string } } }, content: { application/json: { schema: { $ref: '#/components/schemas/Transaction' } } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Category not found (or not owned by the user) }
+  /transactions/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Transactions]
+      summary: Read one
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Transaction' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Transactions]
+      summary: Replace a transaction
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TransactionInput' } } } }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Transaction' } } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Transactions]
+      summary: Delete
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /transactions/{id}/receipt:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    put:
+      tags: [Transactions]
+      summary: Upload or replace a receipt photo (JPEG/PNG/WebP, ≤ 2 MB, type checked by magic bytes)
+      requestBody: { required: true, content: { multipart/form-data: { schema: { type: object, properties: { receipt: { type: string, format: binary } } } } } }
+      responses:
+        '204': { description: Saved }
+        '400': { description: FILE_REQUIRED / UNSUPPORTED_FILE }
+        '413': { description: FILE_TOO_LARGE }
+    get:
+      tags: [Transactions]
+      summary: Download the receipt image
+      responses:
+        '200': { description: Image bytes, content: { image/jpeg: {}, image/png: {}, image/webp: {} } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Transactions]
+      summary: Remove the receipt
+      responses:
+        '204': { description: Removed }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /categories:
+    get:
+      tags: [Categories]
+      summary: List the user's categories (with usage count)
+      responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Category' } } } } } } }, '401': { $ref: '#/components/responses/Unauthorized' } }
+    post:
+      tags: [Categories]
+      summary: Create a category
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CategoryInput' } } } }
+      responses: { '201': { description: Created }, '400': { $ref: '#/components/responses/ValidationError' }, '409': { $ref: '#/components/responses/Conflict' } }
+  /categories/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    put:
+      tags: [Categories]
+      summary: Update name, emoji and colour (type is fixed)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name, emoji, color], properties: { name: { type: string }, emoji: { type: string }, color: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' } } } } } }
+      responses: { '200': { description: Updated }, '400': { $ref: '#/components/responses/ValidationError' }, '404': { $ref: '#/components/responses/NotFound' } }
+    delete:
+      tags: [Categories]
+      summary: Delete (only if no transactions use it)
+      responses: { '204': { description: Deleted }, '404': { $ref: '#/components/responses/NotFound' }, '409': { description: CATEGORY_IN_USE } }
+
+  /budgets:
+    get:
+      tags: [Budgets]
+      summary: Budgets for a month, with spent amount, percent and status (ok / warning ≥ 80% / over ≥ 100%)
+      parameters: [{ name: month, in: query, required: true, schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$', example: '2026-12' } }]
+      responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/ValidationError' }, '401': { $ref: '#/components/responses/Unauthorized' } }
+    put:
+      tags: [Budgets]
+      summary: Create or update (upsert) a category budget for a month
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [categoryId, month, limitAmount], properties: { categoryId: { type: integer }, month: { type: string, example: '2026-12' }, limitAmount: { $ref: '#/components/schemas/Money' } } } } } }
+      responses: { '200': { description: Updated }, '201': { description: Created }, '400': { $ref: '#/components/responses/ValidationError' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /budgets/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    delete:
+      tags: [Budgets]
+      summary: Delete a budget
+      responses: { '204': { description: Deleted }, '404': { $ref: '#/components/responses/NotFound' } }
+
+  /goals:
+    get:
+      tags: [Goals]
+      summary: List goals with progress
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
+    post:
+      tags: [Goals]
+      summary: Create a goal
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GoalInput' } } } }
+      responses: { '201': { description: Created }, '400': { $ref: '#/components/responses/ValidationError' } }
+  /goals/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    put:
+      tags: [Goals]
+      summary: Edit title, target and deadline
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GoalInput' } } } }
+      responses: { '200': { description: Updated }, '404': { $ref: '#/components/responses/NotFound' } }
+    delete:
+      tags: [Goals]
+      summary: Delete a goal
+      responses: { '204': { description: Deleted }, '404': { $ref: '#/components/responses/NotFound' } }
+  /goals/{id}/contribute:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch:
+      tags: [Goals]
+      summary: Legacy — add to or withdraw from the saved amount (now recorded as a contribution). Prefer POST /goals/{id}/contributions.
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [amount], properties: { amount: { $ref: '#/components/schemas/Money' }, action: { type: string, enum: [add, withdraw], default: add } } } } } }
+      responses: { '200': { description: 'Updated goal (justReached = true when it just hit 100%)' }, '400': { description: VALIDATION_ERROR / INSUFFICIENT_SAVED }, '404': { $ref: '#/components/responses/NotFound' } }
+
+  /goals/{id}/contributions:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Goals]
+      summary: Contribution history (deposits and withdrawals), newest first
+      responses: { '200': { description: 'data[] — id, type, amount, note, occurredOn, inBalance' }, '404': { $ref: '#/components/responses/NotFound' } }
+    post:
+      tags: [Goals]
+      summary: 'Deposit or withdraw. saved_amount is recalculated in the same DB transaction. recordInBalance (default false) creates an EXPENSE (deposit) or INCOME (withdraw) in the system "Savings" category, excluded from analytics.'
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [type, amount], properties: { type: { type: string, enum: [deposit, withdraw] }, amount: { $ref: '#/components/schemas/Money' }, note: { type: string, maxLength: 200, nullable: true }, occurredOn: { type: string, format: date }, recordInBalance: { type: boolean, default: false } } } } } }
+      responses: { '201': { description: 'Goal with progress + contributionId, justReached, reopened' }, '400': { description: VALIDATION_ERROR / INSUFFICIENT_SAVED }, '404': { $ref: '#/components/responses/NotFound' } }
+  /goals/{id}/contributions/{contributionId}:
+    delete:
+      tags: [Goals]
+      summary: Delete a contribution (and its balance transaction); saved_amount recalculated
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { name: contributionId, in: path, required: true, schema: { type: integer } }
+      responses: { '200': { description: Updated goal (reopened = true when it dropped below target) }, '400': { description: CONTRIBUTION_IN_USE (deposit already withdrawn) }, '404': { $ref: '#/components/responses/NotFound' } }
+
+  /recurring:
+    get:
+      tags: [Recurring]
+      summary: List recurring rules
+      responses: { '200': { description: OK } }
+    post:
+      tags: [Recurring]
+      summary: Create a weekly or monthly rule (past-due occurrences are back-filled)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [type, amount, categoryId, frequency, startDate], properties: { type: { type: string, enum: [income, expense] }, amount: { $ref: '#/components/schemas/Money' }, categoryId: { type: integer }, method: { type: string, enum: [cash, card, wallet, transfer] }, note: { type: string, maxLength: 200, nullable: true }, frequency: { type: string, enum: [weekly, monthly] }, startDate: { type: string, format: date } } } } } }
+      responses: { '201': { description: Created }, '400': { $ref: '#/components/responses/ValidationError' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /recurring/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch:
+      tags: [Recurring]
+      summary: Pause or resume
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [active], properties: { active: { type: boolean } } } } } }
+      responses: { '200': { description: Updated }, '404': { $ref: '#/components/responses/NotFound' } }
+    delete:
+      tags: [Recurring]
+      summary: Delete the rule (already-logged transactions are kept)
+      responses: { '204': { description: Deleted }, '404': { $ref: '#/components/responses/NotFound' } }
+
+  /reports/summary:
+    get:
+      tags: [Reports]
+      summary: Monthly totals, top categories, income sources, daily series, change vs previous month
+      parameters: [{ name: month, in: query, required: true, schema: { type: string, example: '2026-12' } }]
+      responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/ValidationError' }, '401': { $ref: '#/components/responses/Unauthorized' } }
+  /reports/dashboard:
+    get:
+      tags: [Reports]
+      summary: Everything the dashboard needs in one call (balance, month totals, spending by category, 6-month trend, streak, budget ring, recent transactions, goals)
+      parameters:
+        - { name: month, in: query, schema: { type: string, example: '2026-12' } }
+        - { name: today, in: query, description: Client's local date (for the streak), schema: { type: string, format: date } }
+      responses: { '200': { description: OK } }
+  /reports/export.csv:
+    get:
+      tags: [Reports]
+      summary: CSV download (UTF-8 with BOM; cells protected against formula injection)
+      description: One month (`month`), an inclusive date range (`from` + `to`, given together), or everything (no parameters).
+      parameters:
+        - { name: month, in: query, required: false, schema: { type: string, example: '2026-12' } }
+        - { name: from, in: query, required: false, schema: { type: string, format: date } }
+        - { name: to, in: query, required: false, schema: { type: string, format: date } }
+      responses: { '200': { description: CSV file, content: { text/csv: {} } }, '400': { $ref: '#/components/responses/ValidationError' }, '401': { $ref: '#/components/responses/Unauthorized' } }
+  /reports/day:
+    get:
+      tags: [Reports]
+      summary: One day of the Spending calendar — expenses ranked by amount, category split, debt/savings moves
+      description: |
+        Expenses are sorted by amount DESC (equal amounts: newer first); rank and sharePercent are computed on the server.
+        Debt and savings transfers are NOT in totalSpent / count / ranking; they are listed in systemTransactions.
+        Future dates return 400 FUTURE_DATE. The client's today is trusted within ±1 day of the server's UTC date.
+        tz (IANA) is only used for the clock "time" of each entry (shown when it was logged on that same day).
+      parameters:
+        - { name: date, in: query, required: true, schema: { type: string, format: date, example: '2026-12-03' } }
+        - { name: today, in: query, required: false, schema: { type: string, format: date } }
+        - { name: tz, in: query, required: false, schema: { type: string, example: Asia/Tashkent, default: UTC } }
+      responses:
+        '200':
+          description: >-
+            date, totalSpent, totalIncome, count, monthlyDailyAverage, diffPercent,
+            expenses[] {id, title, note, amount, category{id,name,emoji,color}, method, time, rank, sharePercent},
+            categories[] {name, emoji, color, amount, sharePercent}, systemTransactions[] {kind: debt|savings, …}
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /reports/overview:
+    get:
+      tags: [Reports]
+      summary: Reports page analytics for a date range in one call
+      description: |
+        Inclusive range [from, to], at most 24 months. Debt and savings transfers are excluded everywhere.
+        The previous period is the same number of whole months before a whole-month range, otherwise the same number of days.
+        `today` is the client's local date (days elapsed, no-spend days, average daily spend).
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date, example: '2026-12-01' } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date, example: '2026-12-31' } }
+        - { name: today, in: query, required: false, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: >-
+            range, previous{from,to}, kpis{income,expense,net,savingsRate,avgDailySpend,count,noSpendDays,daysElapsed,biggestExpense},
+            previousKpis, change, daily[] (every day, empty days = 0), cumulative{current[],previous[]}, categories[] (share, count, avg,
+            previous, change, spark[6]), incomeSources[], incomeTrend{months,series[]}, budgets[] (limit, spent, percent, status),
+            patterns{weekday[7],weekly[5]}, methods[], recurring{items,monthlyTotal,shareOfSpending,chargedInPeriod}, topExpenses[5],
+            topNotes[5], trend[12] (income, expense, net), insights[] ({tone, icon, text})
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /reports/budget:
+    get:
+      tags: [Reports]
+      summary: Monthly budget detail — totals, average daily spend, safe daily limit, month-end forecast, per-category progress
+      parameters:
+        - { name: month, in: query, schema: { type: string, example: '2026-12' } }
+        - { name: today, in: query, description: Client's local date (for days elapsed / left), schema: { type: string, format: date } }
+      responses: { '200': { description: 'limit, spent, remaining, percent, status, days{total,elapsed,left}, avgDaily, safeDaily, forecast, forecastOver, unbudgetedSpent, categories[]' }, '400': { $ref: '#/components/responses/ValidationError' } }
+  /reports/category/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Reports]
+      summary: One category in one month — total, count, previous month, % change, latest 20 transactions
+      parameters: [{ name: month, in: query, required: true, schema: { type: string, example: '2026-12' } }]
+      responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/ValidationError' }, '404': { $ref: '#/components/responses/NotFound' } }
+
+  /debts:
+    get:
+      tags: [Debts]
+      summary: List debts (lent and borrowed)
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, settled] } }
+        - { name: direction, in: query, schema: { type: string, enum: [lent, borrowed] } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Debt' } } } } } } }, '401': { $ref: '#/components/responses/Unauthorized' } }
+    post:
+      tags: [Debts]
+      summary: 'Add a debt. lent → EXPENSE transaction, borrowed → INCOME transaction (unless recordInBalance=false). One DB transaction.'
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/DebtInput' } } } }
+      responses: { '201': { description: 'Created (with payments[])', headers: { Location: { schema: { type: string } } } }, '400': { $ref: '#/components/responses/ValidationError' } }
+  /debts/summary:
+    get:
+      tags: [Debts]
+      summary: Outstanding totals — iOwe, owedToMe, net, openCount, settledCount, overdueCount, peopleCount
+      responses: { '200': { description: OK } }
+  /debts/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Debts]
+      summary: One debt with its payment history
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } }
+    put:
+      tags: [Debts]
+      summary: Edit a debt — its linked balance transaction is updated, created or removed to match
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/DebtInput' } } } }
+      responses: { '200': { description: Updated }, '400': { description: VALIDATION_ERROR / AMOUNT_BELOW_PAID / DIRECTION_LOCKED }, '404': { $ref: '#/components/responses/NotFound' } }
+    delete:
+      tags: [Debts]
+      summary: Delete a debt, its payments and every linked transaction
+      responses: { '204': { description: Deleted }, '404': { $ref: '#/components/responses/NotFound' } }
+  /debts/{id}/payments:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      tags: [Debts]
+      summary: 'Record a (partial) repayment. lent → INCOME tx, borrowed → EXPENSE tx. Auto-settles at 100 %.'
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [amount], properties: { amount: { $ref: '#/components/schemas/Money' }, paidOn: { type: string, format: date }, note: { type: string, maxLength: 200, nullable: true }, recordInBalance: { type: boolean, default: true } } } } } }
+      responses: { '201': { description: Updated debt with payments }, '400': { description: VALIDATION_ERROR / OVERPAYMENT / DEBT_SETTLED }, '404': { $ref: '#/components/responses/NotFound' } }
+  /debts/{id}/payments/{paymentId}:
+    delete:
+      tags: [Debts]
+      summary: Remove a payment (and its transaction); paid amount recalculated, status returns to open
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { name: paymentId, in: path, required: true, schema: { type: integer } }
+      responses: { '200': { description: Updated debt }, '404': { $ref: '#/components/responses/NotFound' } }
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+    refreshCookie: { type: apiKey, in: cookie, name: rt }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+  schemas:
+    Money:
+      description: Positive amount with at most 2 decimals (sent as number or string; stored as NUMERIC(12,2))
+      oneOf: [{ type: number, example: 45000.5 }, { type: string, example: '45000.50' }]
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, example: VALIDATION_ERROR }
+            message: { type: string }
+            details: { type: array, items: { type: object, properties: { field: { type: string }, issue: { type: string } } } }
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: string, format: email }
+        displayName: { type: string }
+        currency: { type: string, enum: [UZS, USD, EUR] }
+        createdAt: { type: string, format: date-time }
+    RegisterInput:
+      type: object
+      required: [email, displayName, password]
+      properties:
+        email: { type: string, format: email, example: javohir@example.com }
+        displayName: { type: string, maxLength: 60, example: Javohir }
+        password: { type: string, minLength: 8, maxLength: 72, description: Must contain a letter and a number, example: 'S3cure!pass' }
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, example: demo@flowly.app }
+        password: { type: string, example: 'Demo1234!' }
+    TransactionInput:
+      type: object
+      required: [type, amount, categoryId, occurredOn]
+      properties:
+        type: { type: string, enum: [income, expense] }
+        amount: { $ref: '#/components/schemas/Money' }
+        categoryId: { type: integer, example: 3 }
+        method: { type: string, enum: [cash, card, wallet, transfer], default: card }
+        note: { type: string, maxLength: 200, nullable: true, example: Lunch }
+        occurredOn: { type: string, format: date, example: '2026-12-15' }
+    Transaction:
+      allOf:
+        - $ref: '#/components/schemas/TransactionInput'
+        - type: object
+          properties:
+            id: { type: integer }
+            categoryName: { type: string }
+            categoryEmoji: { type: string }
+            categoryColor: { type: string }
+            isRecurring: { type: boolean }
+            hasReceipt: { type: boolean }
+            debtId: { type: integer, nullable: true, description: Set when the transaction belongs to a debt (shown with a Debt badge; edit it from Debts) }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+    CategoryInput:
+      type: object
+      required: [name, emoji, color, type]
+      properties:
+        name: { type: string, maxLength: 40 }
+        emoji: { type: string, maxLength: 8, example: 🍔 }
+        color: { type: string, pattern: '^#[0-9A-Fa-f]{6}$', example: '#7C5CFF' }
+        type: { type: string, enum: [income, expense] }
+    Category:
+      allOf: [{ $ref: '#/components/schemas/CategoryInput' }, { type: object, properties: { id: { type: integer }, usageCount: { type: integer } } }]
+    DebtInput:
+      type: object
+      required: [personName, direction, amount]
+      properties:
+        personName: { type: string, maxLength: 60, example: Aziz }
+        direction: { type: string, enum: [lent, borrowed] }
+        amount: { $ref: '#/components/schemas/Money' }
+        givenOn: { type: string, format: date }
+        dueDate: { type: string, format: date, nullable: true }
+        note: { type: string, maxLength: 200, nullable: true }
+        recordInBalance: { type: boolean, default: true, description: Also create the balance transaction }
+    Debt:
+      allOf:
+        - $ref: '#/components/schemas/DebtInput'
+        - type: object
+          properties:
+            id: { type: integer }
+            paidAmount: { type: number }
+            remaining: { type: number }
+            status: { type: string, enum: [open, settled] }
+            paymentsCount: { type: integer }
+    GoalInput:
+      type: object
+      required: [title, targetAmount]
+      properties:
+        title: { type: string, maxLength: 80 }
+        targetAmount: { $ref: '#/components/schemas/Money' }
+        deadline: { type: string, format: date, nullable: true }
+  responses:
+    AuthSuccess:
+      description: Signed in. Sets `rt` HttpOnly refresh cookie (Path=/api/v1/auth).
+      headers: { Set-Cookie: { schema: { type: string, example: 'rt=…; Path=/api/v1/auth; HttpOnly; Secure; SameSite=None' } } }
+      content: { application/json: { schema: { type: object, properties: { accessToken: { type: string }, user: { $ref: '#/components/schemas/User' } } } } }
+    ValidationError: { description: VALIDATION_ERROR with field-level details, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Unauthorized: { description: TOKEN_MISSING / TOKEN_INVALID / TOKEN_EXPIRED, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NotFound: { description: Not found or not owned by the current user, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Conflict: { description: Duplicate (e.g. EMAIL_EXISTS, CATEGORY_EXISTS), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    RateLimited: { description: RATE_LIMITED (10 auth attempts / 15 min per IP), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
