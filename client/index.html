@@ -24,7 +24,7 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="blob-layer" aria-hidden="true"><div class="blob a"></div><div class="blob b"></div></div>
-  <div class="container position-relative" style="z-index:1">
+  <div class="container position-relative z-1">
     <header class="landing-nav">
       <a class="brand" href="index.html" aria-label="Flowly home"><span class="brand-mark" aria-hidden="true">f</span>Flowly</a>
       <nav class="d-flex align-items-center gap-2" aria-label="Account">
@@ -50,19 +50,19 @@
         <div class="col-12 col-lg-6" aria-hidden="true">
           <div class="phone float-y">
             <div class="phone-screen">
-              <div class="mini-card card-hero" style="background:var(--gradient);color:#fff;border:0">
-                <div class="small" style="opacity:.85">Total balance</div>
-                <div class="font-head num" style="font-size:1.8rem;font-weight:700">5 324 000 so‘m</div>
+              <div class="mini-card card-hero">
+                <div class="small u-opacity-85">Total balance</div>
+                <div class="font-head num lp-amount">5 324 000 so‘m</div>
                 <div class="d-flex gap-2 mt-2"><span class="stat-chip">In 5.3M</span><span class="stat-chip">Out 2.7M</span></div>
               </div>
               <div class="d-flex gap-2">
-                <div class="mini-card flex-fill text-center"><div style="font-size:1.6rem">🔥</div><div class="fw-bold">6 days</div><div class="small muted">streak</div></div>
-                <div class="mini-card flex-fill text-center"><div style="font-size:1.6rem">🎯</div><div class="fw-bold">72%</div><div class="small muted">budget</div></div>
+                <div class="mini-card flex-fill text-center"><div class="u-emoji-lg">🔥</div><div class="fw-bold">6 days</div><div class="small muted">streak</div></div>
+                <div class="mini-card flex-fill text-center"><div class="u-emoji-lg">🎯</div><div class="fw-bold">72%</div><div class="small muted">budget</div></div>
               </div>
               <div class="mini-card">
-                <div class="d-flex align-items-center gap-2 mb-2"><span class="tx-emoji" style="--cat:#FF8A5C;width:36px;height:36px;flex-basis:36px">🍔</span><span class="flex-grow-1 fw-semibold small">Lunch with friends</span><span class="small fw-bold num">−45 000</span></div>
-                <div class="d-flex align-items-center gap-2 mb-2"><span class="tx-emoji" style="--cat:#C68B59;width:36px;height:36px;flex-basis:36px">☕</span><span class="flex-grow-1 fw-semibold small">Flat white</span><span class="small fw-bold num">−28 000</span></div>
-                <div class="d-flex align-items-center gap-2"><span class="tx-emoji" style="--cat:#3DFFA2;width:36px;height:36px;flex-basis:36px">💼</span><span class="flex-grow-1 fw-semibold small">Salary</span><span class="small fw-bold num text-income">+4 500 000</span></div>
+                <div class="d-flex align-items-center gap-2 mb-2"><span class="tx-emoji lp-emoji lp-cat-food">🍔</span><span class="flex-grow-1 fw-semibold small">Lunch with friends</span><span class="small fw-bold num">−45 000</span></div>
+                <div class="d-flex align-items-center gap-2 mb-2"><span class="tx-emoji lp-emoji lp-cat-coffee">☕</span><span class="flex-grow-1 fw-semibold small">Flat white</span><span class="small fw-bold num">−28 000</span></div>
+                <div class="d-flex align-items-center gap-2"><span class="tx-emoji lp-emoji lp-cat-salary">💼</span><span class="flex-grow-1 fw-semibold small">Salary</span><span class="small fw-bold num text-income">+4 500 000</span></div>
               </div>
             </div>
           </div>
@@ -78,7 +78,7 @@
         </div>
       </section>
     </main>
-    <footer class="py-4 border-top small muted d-flex flex-wrap justify-content-between gap-2" style="border-color:var(--border)!important">
+    <footer class="py-4 border-top small muted d-flex flex-wrap justify-content-between gap-2 lp-footer">
       <span>© <span id="year"></span> Flowly · UDE5007CM coursework project</span>
       <span>Made for Gen-Z money habits 💜</span>
     </footer>

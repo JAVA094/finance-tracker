@@ -1,9 +1,11 @@
 import { login, restoreSession } from './auth.js';
+import { wakeApi } from './api.js';
 import { DEMO } from './config.js';
 import { $, setFieldError, setBusy, prefersReducedMotion } from './ui.js';
 import { validateEmail } from './validators.js';
 import { applyTheme, passwordToggles, registerServiceWorker, toggleTheme } from './shell.js';
 
+wakeApi();
 applyTheme();
 registerServiceWorker();
 passwordToggles();

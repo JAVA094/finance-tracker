@@ -1,5 +1,5 @@
 // Entry point for the authenticated app (app.html).
-import { onAuthLost } from './api.js';
+import { onAuthLost, wakeApi } from './api.js';
 import { restoreSession, logout, clearSessionHint } from './auth.js';
 import { store } from './state.js';
 import { el, $, $$, toast } from './ui.js';
@@ -7,6 +7,7 @@ import { defineRoute, startRouter, rerender } from './router.js';
 import { openTxSheet } from './components/txSheet.js';
 import { applyTheme, toggleTheme, loadCategories, registerServiceWorker, offlineBanner } from './shell.js';
 
+wakeApi();
 applyTheme();
 registerServiceWorker();
 offlineBanner();

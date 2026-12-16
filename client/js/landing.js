@@ -1,6 +1,8 @@
 import { applyTheme, registerServiceWorker, toggleTheme } from './shell.js';
+import { wakeApi } from './api.js';
 import { $ } from './ui.js';
 
+wakeApi(); // start waking a sleeping API while the visitor reads the page
 applyTheme();
 registerServiceWorker();
 $('[data-action=theme]')?.addEventListener('click', toggleTheme);

@@ -63,6 +63,7 @@ export function toast(message, type = 'success', { action, onAction, duration = 
 
 /** Shows an API/validation error as a toast with a friendly message. */
 export function toastError(err, fallback = 'Something went wrong') {
+  if (err?.notified) return; // network/timeout errors were already shown by api.js
   toast(err?.message || fallback, 'error', { duration: 5000 });
 }
 

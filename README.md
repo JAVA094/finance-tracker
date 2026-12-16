@@ -67,10 +67,10 @@ Use your own PostgreSQL instead: create a UTF-8 database and set `DATABASE_URL=p
 1. Render → **New → Blueprint** → choose the repo. `render.yaml` creates `flowly-db` (PostgreSQL) and `flowly-api` (Node web service, `rootDir: flowly-api`).
 2. Secrets are generated automatically. Set **`CORS_ORIGINS`** to your Vercel URL (e.g. `https://flowly.vercel.app`).
 3. Each deploy runs `npm ci` and then `npm run migrate && npm run seed:demo -- --if-missing && node src/server.js`. The health check is `/api/v1/health`.
-4. Note the API URL, e.g. `https://flowly-api.onrender.com`.
+4. Note the API URL — this deployment uses `https://flowly-api-bekz.onrender.com`.
 
 **3. Frontend on Vercel**
-1. Edit `client/js/config.js` → `PROD_API = 'https://<your-api>.onrender.com/api/v1'`.
+1. Edit `client/js/config.js` → `PROD_API_URL = 'https://<your-api>.onrender.com/api/v1'` (already set to `flowly-api-bekz`).
 2. Edit `client/vercel.json` → in the CSP `connect-src`, use the same API origin.
 3. Vercel → **New Project** → import the repo → **Root Directory: `client`**, Framework: *Other*, no build command. Deploy.
 4. If the Vercel URL differs from `CORS_ORIGINS`, update it on Render and redeploy.
@@ -86,7 +86,7 @@ Use your own PostgreSQL instead: create a UTF-8 database and set `DATABASE_URL=p
 | Leaked passwords | bcrypt cost 12, per-hash salt; dummy-hash compare so unknown emails take the same time |
 | Brute force | 10 auth requests / 15 min per IP (IETF `RateLimit` headers); global 100 / 15 min |
 | SQL injection | Parameterised queries only, `ORDER BY` from an allow-list, LIKE wildcards escaped, Zod validation |
-| XSS | Client renders user data with `textContent` only; strict CSP (`script-src 'self'`, no inline scripts); token in memory |
+| XSS | Client renders user data with `textContent` only; strict CSP (`script-src 'self'` and `style-src 'self'` — no inline scripts or styles); token in memory |
 | CSRF | API uses Bearer header; refresh cookie is HttpOnly + path-scoped + Origin allow-list check |
 | IDOR | `user_id` comes from the verified JWT and is in every `WHERE` clause; others' records return 404 |
 | Token theft | 15-min access token, refresh rotation, reuse ⇒ revoke all sessions, refresh tokens stored as HMAC hashes |

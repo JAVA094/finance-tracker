@@ -1063,3 +1063,17 @@ button.hm-cell.selected.l3 .hm-num, button.hm-cell.selected.l4 .hm-num { color: 
 .day-modal .modal-body { padding-top: 8px; }
 .day-bar-line { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
 .day-bar-line .day-bar { flex: 1 1 auto; margin-top: 0; }
+
+/* ---------- Former inline styles (moved here so the CSP needs no 'unsafe-inline') ---------- */
+.u-text { color: var(--text); }
+.u-primary { color: var(--primary); }
+.u-fs-12 { font-size: 12px; }
+.u-opacity-85 { opacity: 0.85; }
+.u-emoji-lg { font-size: 1.6rem; }
+.mini-card.card-hero { background: var(--gradient); color: #fff; border: 0; }
+.lp-amount { font-size: 1.8rem; font-weight: 700; }
+.tx-emoji.lp-emoji { width: 36px; height: 36px; flex-basis: 36px; }
+.lp-cat-food { --cat: #FF8A5C; }
+.lp-cat-coffee { --cat: #C68B59; }
+.lp-cat-salary { --cat: #3DFFA2; }
+.lp-footer { border-color: var(--border) !important; }

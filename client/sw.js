@@ -1,7 +1,7 @@
 /* Flowly service worker — offline app shell.
    Strategy: network-first for our own static files (always fresh when online,
    cached copy when offline). API calls (other origin) are never cached. */
-const CACHE = 'flowly-shell-v7';
+const CACHE = 'flowly-shell-v8';
 const SHELL = [
   './', 'index.html', 'login.html', 'register.html', 'app.html', 'manifest.webmanifest',
   'css/fonts.css', 'css/tokens.css', 'css/app.css',

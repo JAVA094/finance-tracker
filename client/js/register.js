@@ -1,8 +1,10 @@
 import { register } from './auth.js';
+import { wakeApi } from './api.js';
 import { $, setFieldError, setBusy } from './ui.js';
 import { validateEmail, validatePassword, passwordStrength } from './validators.js';
 import { applyTheme, passwordToggles, registerServiceWorker, toggleTheme } from './shell.js';
 
+wakeApi();
 applyTheme();
 registerServiceWorker();
 passwordToggles();
