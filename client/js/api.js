@@ -53,7 +53,7 @@ async function toError(res) {
 }
 
 async function send(path, { method = 'GET', body, query, auth = true, signal } = {}) {
-  const url = new URL(API_BASE_URL + path);
+  const url = new URL(API_BASE_URL + path, location.origin); // base needed for the relative '/api/v1'
   if (query) {
     for (const [k, v] of Object.entries(query)) {
       if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v);

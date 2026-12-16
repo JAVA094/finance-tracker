@@ -1,5 +1,5 @@
 // Tiny zero-dependency static server for the frontend in development.
-// Sends the same security headers as vercel.json (CSP etc.) so local == production behaviour.
+// Sends page security headers (CSP etc.) similar to the production ones set by the API (src/app.js).
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';

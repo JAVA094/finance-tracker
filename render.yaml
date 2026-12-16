@@ -10,9 +10,8 @@ services:
     name: flowly-api
     runtime: node
     plan: free
-    rootDir: flowly-api
-    buildCommand: npm ci
-    startCommand: npm run migrate && npm run seed:demo -- --if-missing && node src/server.js
+    buildCommand: cd flowly-api && npm ci
+    startCommand: cd flowly-api && npm run migrate && npm run seed:demo -- --if-missing && node src/server.js
     healthCheckPath: /api/v1/health
     autoDeploy: true
     envVars:

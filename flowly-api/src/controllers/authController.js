@@ -6,15 +6,15 @@ const COOKIE = 'rt';
 const COOKIE_PATH = '/api/v1/auth';
 
 /**
- * Refresh cookie: HttpOnly (no JS access), Secure + SameSite=None in production
- * (frontend and API are on different sites), scoped to /api/v1/auth only.
- * In local development both run on "localhost" (same site), so Lax over http works.
+ * Refresh cookie: HttpOnly (no JS access), Secure in production, SameSite=Lax
+ * (the frontend is served from the same origin, so it is a first-party cookie),
+ * scoped to /api/v1/auth only. Locally both run on "localhost" (same site) too.
  */
 function cookieOptions() {
   return {
     httpOnly: true,
     secure: env.isProd,
-    sameSite: env.isProd ? 'none' : 'lax',
+    sameSite: 'lax',
     path: COOKIE_PATH,
     maxAge: env.refreshTtlMs,
   };

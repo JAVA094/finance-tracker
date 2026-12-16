@@ -1,4 +1,5 @@
 'use strict';
+const path = require('node:path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -11,21 +12,54 @@ const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 const r = require('./routes/resources');
 
+// The static frontend (repo-root/client) is served by this same app → one origin.
+const CLIENT_DIR = path.resolve(__dirname, '..', '..', 'client');
+const isApiPath = (p) => p === '/api' || p.startsWith('/api/');
+
+// JSON responses: nothing may load or frame them.
+const apiCsp = helmet.contentSecurityPolicy({
+  useDefaults: false,
+  directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+});
+// HTML pages: everything (Bootstrap, Chart.js, fonts) is self-hosted under client/vendor — no CDN hosts.
+const pageCsp = helmet.contentSecurityPolicy({
+  useDefaults: false,
+  directives: {
+    defaultSrc: ["'self'"],
+    scriptSrc: ["'self'"],
+    styleSrc: ["'self'", "'unsafe-inline'"],
+    imgSrc: ["'self'", 'data:', 'blob:'],
+    fontSrc: ["'self'"],
+    connectSrc: ["'self'"],
+    manifestSrc: ["'self'"],
+    workerSrc: ["'self'"],
+    frameAncestors: ["'none'"],
+    objectSrc: ["'none'"],
+    baseUri: ["'self'"],
+    formAction: ["'self'"],
+  },
+});
+
 /** Builds the Express app (no listen — server.js does that; tests use the app directly). */
 function createApp() {
   const app = express();
   app.disable('x-powered-by');
-  // Render/Vercel terminate TLS at a proxy; trust exactly one hop so req.ip is the real client.
+  // Render terminates TLS at a proxy; trust exactly one hop so req.ip is the real client.
   if (env.isProd) app.set('trust proxy', 1);
 
-  // 1. Security headers (CSP, HSTS, noSniff, frameguard, referrer-policy…)
+  // 1. Security headers (HSTS, noSniff, frameguard, referrer-policy…) + a CSP per kind of response
   app.use(
     helmet({
-      contentSecurityPolicy: { useDefaults: false, directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } },
+      contentSecurityPolicy: false, // set below: strict for /api, page policy for the frontend
       crossOriginResourcePolicy: { policy: 'cross-origin' },
       hsts: env.isProd ? { maxAge: 31536000, includeSubDomains: true } : false,
     }),
   );
+  app.use((req, res, next) => {
+    if (isApiPath(req.path)) return apiCsp(req, res, next);
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+    return pageCsp(req, res, next);
+  });
 
   // 2. CORS allow-list — no wildcard because credentials (cookies) are used
   app.use(
@@ -77,9 +111,12 @@ function createApp() {
   api.use('/debts', r.debts);
 
   app.use('/api/v1', api);
-  app.get('/', (_req, res) => res.json({ name: 'Flowly API', version: 'v1', docs: '/api/v1/health' }));
 
-  // 8. 404 then centralised error handler
+  // 8. Frontend: static files, then index.html for any other non-API GET (unknown /api/* → JSON 404 below)
+  app.use(express.static(CLIENT_DIR));
+  app.get(/^(?!\/api(\/|$))/, (_req, res) => res.sendFile(path.join(CLIENT_DIR, 'index.html')));
+
+  // 9. 404 then centralised error handler
   app.use(notFound);
   app.use(errorHandler);
   return app;

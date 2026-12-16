@@ -1,7 +1,7 @@
 /* Flowly service worker — offline app shell.
    Strategy: network-first for our own static files (always fresh when online,
-   cached copy when offline). API calls (other origin) are never cached. */
-const CACHE = 'flowly-shell-v8';
+   cached copy when offline). API calls (/api/…, same origin in production) are never cached. */
+const CACHE = 'flowly-shell-v9';
 const SHELL = [
   './', 'index.html', 'login.html', 'register.html', 'app.html', 'manifest.webmanifest',
   'css/fonts.css', 'css/tokens.css', 'css/app.css',
@@ -32,7 +32,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return; // never touch API traffic
+  // never touch API traffic: other origins (local dev) and /api/ on this origin (production)
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
   event.respondWith(
     fetch(request)
       .then((res) => {
